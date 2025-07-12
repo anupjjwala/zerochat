@@ -1,0 +1,69 @@
+{
+  "scraper_settings": {
+    "base_url": "https://www.nseindia.com",
+    "target_url": "https://www.nseindia.com/all-reports-derivatives",
+    "archives_url": "https://archives.nseindia.com",
+    "download_dir": "nse_derivatives_downloads",
+    "output_json": "nse_derivatives_links.json",
+    "default_delay": 2.0,
+    "timeout": 60,
+    "max_retries": 3
+  },
+  "file_types": {
+    "extensions": [".pdf", ".xls", ".xlsx", ".csv", ".zip", ".doc", ".docx", ".txt"],
+    "type_mapping": {
+      ".pdf": "PDF Document",
+      ".xls": "Excel Spreadsheet",
+      ".xlsx": "Excel Spreadsheet",
+      ".csv": "CSV Data",
+      ".zip": "Archive",
+      ".doc": "Word Document",
+      ".docx": "Word Document",
+      ".txt": "Text File"
+    }
+  },
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Accept-Encoding": "gzip, deflate, br",
+    "Connection": "keep-alive",
+    "Upgrade-Insecure-Requests": "1",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none",
+    "Sec-Fetch-User": "?1",
+    "Cache-Control": "max-age=0",
+    "DNT": "1",
+    "Sec-CH-UA": "\"Not_A Brand\";v=\"8\", \"Chromium\";v=\"120\", \"Google Chrome\";v=\"120\"",
+    "Sec-CH-UA-Mobile": "?0",
+    "Sec-CH-UA-Platform": "\"Windows\""
+  },
+  "alternative_sources": [
+    "https://archives.nseindia.com/content/historical/DERIVATIVES/",
+    "https://archives.nseindia.com/content/derivatives/",
+    "https://www.nseindia.com/api/reports",
+    "https://www.nseindia.com/api/historical-data",
+    "https://archives.nseindia.com/archives/"
+  ],
+  "extraction_patterns": {
+    "api_patterns": [
+      "api/reports[^\"']*",
+      "api/historical[^\"']*",
+      "api/derivatives[^\"']*",
+      "api/download[^\"']*"
+    ],
+    "js_patterns": [
+      "href\\s*[=:]\\s*[\"']([^\"']*\\.(?:pdf|xls|xlsx|csv|zip|doc|docx|txt))[\"']",
+      "url\\s*[=:]\\s*[\"']([^\"']*\\.(?:pdf|xls|xlsx|csv|zip|doc|docx|txt))[\"']",
+      "window\\.open\\s*\\(\\s*[\"']([^\"']*\\.(?:pdf|xls|xlsx|csv|zip|doc|docx|txt))[\"']",
+      "location\\.href\\s*=\\s*[\"']([^\"']*\\.(?:pdf|xls|xlsx|csv|zip|doc|docx|txt))[\"']",
+      "download\\s*[=:]\\s*[\"']([^\"']*\\.(?:pdf|xls|xlsx|csv|zip|doc|docx|txt))[\"']"
+    ],
+    "data_attributes": ["data-url", "data-href", "data-download", "data-file", "data-link"]
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(levelname)s - %(message)s"
+  }
+}
