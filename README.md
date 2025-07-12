@@ -1,223 +1,176 @@
-# Zero Chat
+# NSE Derivatives Reports Scraper
 
-**The Open Source Alternative to t3.chat** 🚀
+A Python script to automatically extract and download all available reports from the NSE India derivatives page.
 
-A modern, self-hostable AI chat application with real-time messaging, multiple AI model support, and beautiful responsive design. Built with Next.js 15 and designed for developers who want full control over their AI chat experience.
+## Features
 
-**🔓 Open Source & Self-Hostable**
-- Full MIT license - modify, distribute, and use commercially
-- Deploy on your own infrastructure with complete data ownership
-- No vendor lock-in or platform dependencies
+- **Link Extraction**: Automatically finds all downloadable links from NSE derivatives reports page
+- **Multiple File Types**: Supports PDF, Excel (XLS/XLSX), CSV, ZIP, Word documents
+- **JavaScript Link Detection**: Extracts links from JavaScript code and dynamic content
+- **Batch Downloads**: Download all files automatically with configurable delays
+- **Error Handling**: Robust error handling with detailed logging
+- **Resume Capability**: Save links to JSON and resume downloads later
+- **Interactive Interface**: User-friendly menu system
 
-**🎛️ Advanced Features**
-- Real-time chat synchronization across devices
-- Color-coded project organization system
-- Direct integration with multiple AI providers (OpenRouter, Groq, etc.)
-- User-controlled API key management
-- Secure code execution sandbox (Python, JavaScript, HTML) via E2B
-- Email Verification & Two-Factor Authentication (2FA)
-- Chat Sharing & Forking
-- Chat Archiving, Renaming, and Deletion
+## Installation
 
-**📱 Mobile-First Experience**
-- PWA-ready for native app installation
-- Touch-optimized interface
-- Perfect responsive design for all screen sizes
+1. **Install Python Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## ✨ Features
+2. **Run the Script**:
+   ```bash
+   python nse_derivatives_scraper.py
+   ```
 
-### 🤖 **Multi-Model AI Support**
-- **OpenRouter Integration** - Access OpenAI, Anthropic, Gemini, xAI, Groq, Deepseek, and over 30+ models.
-- **User-Controlled API Keys** - No vendor lock-in, use your own keys securely stored.
+## Usage
 
-### 💻 **Secure Code Execution**
-- **E2B Sandbox** - Execute Python, JavaScript, and render HTML previews in a secure, isolated environment.
-- **Real-time Output Streaming** - See code execution results as they happen.
-- **Session Management** - Robust E2B session handling with automatic cleanup via Vercel Cron.
+### Interactive Menu
 
-### 🔄 **Real-Time Experience**
-- **Live Chat Sync** - Messages appear instantly across devices using Redis Pub/Sub and Server-Sent Events.
-- **Typing Indicators** - Know when AI or other users are responding.
-- **Stream Resumption** - Designed to handle connection drops gracefully.
-- **Presence Indicators** - Real-time connection status.
+When you run the script, you'll see an interactive menu:
 
-### 📁 **Advanced Organization**
-- **Project Management** - Group conversations with custom colors.
-- **Chat Management** - Archive, rename, and delete chats directly from the sidebar.
-- **Smart Search** - Find any conversation instantly.
-- **Pin Important Chats** - Keep key conversations at the top.
-- **Export Everything** - Download your complete chat history.
-
-### 🔐 **Security & Authentication**
-- **Email Verification** - Secure sign-up process using Resend for email delivery.
-- **Two-Factor Authentication (2FA)** - Enhance account security with email-based 2FA.
-- **Encrypted API Keys** - User-provided API keys are encrypted at rest.
-- **Secure Session Management** - Robust session handling using Redis.
-
-### 🔗 **Sharing & Collaboration**
-- **Shareable Chat Links** - Create public links to share specific chat sessions.
-- **Forkable Chats** - Allow others to fork shared chats into their own workspace.
-
-### 📱 **Mobile-First Design**
-- **PWA Ready** - Install as a native app on supported devices.
-- **Touch Optimized** - Interface designed for easy touch interaction.
-- **Responsive Breakpoints** - Looks great on any screen size, from mobile to desktop.
-- **iOS Safe Areas** - Native feel on all devices.
-
-### 🎨 **Beautiful UI/UX**
-- **Glass Morphism Inspired** - Modern, translucent design elements for a polished look.
-- **Dark/Light Mode** - Automatic theme switching based on system preference.
-- **Accessibility First** - WCAG compliant design, screen reader friendly.
-
-## 🚀 Quick Start
-
-### One-Click Deploy
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/x1xhlol/zerochat)
-
-*Note: You will need to set up environment variables on Vercel.*
-
-### Manual Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/x1xhlol/zerochat.git
-cd zerochat
-
-# Install dependencies
-npm install
-
-# Set up environment variables (see below)
-cp .env.example .env.local
-# Edit .env.local with your actual values
-
-# Start development server
-npm run dev
+```
+============================================================
+NSE DERIVATIVES REPORTS SCRAPER
+============================================================
+1. Extract all download links
+2. Download all files
+3. Load links from JSON and download
+4. Exit
+------------------------------------------------------------
 ```
 
-### Environment Configuration (`.env.local`)
+### Menu Options
 
-```env
-# Required for Core Functionality
-REDIS_URL="your_upstash_redis_url_or_other_redis_instance"
-BLOB_READ_WRITE_TOKEN="your_vercel_blob_read_write_token" # For file uploads/profile pictures
-ENCRYPTION_SECRET="generate_a_strong_32_byte_secret_key" # Used for encrypting API keys. Use `openssl rand -hex 32`
+1. **Extract all download links**: 
+   - Scrapes the NSE derivatives page
+   - Extracts all downloadable links
+   - Saves links to `nse_derivatives_links.json`
+   - Displays all found links
 
-# Required for Code Execution
-E2B_API_KEY="your_e2b_api_key"
+2. **Download all files**:
+   - First extracts links (option 1)
+   - Then downloads all files to `nse_derivatives_downloads/` folder
+   - Allows you to set delay between downloads
 
-# Required for Email Verification & 2FA
-RESEND_API_KEY="your_resend_api_key" # From Resend.com, ensure domain is verified
-NEXT_PUBLIC_APP_URL="http://localhost:3000" # Change to your deployed URL in production
+3. **Load links from JSON and download**:
+   - Loads previously saved links from JSON file
+   - Downloads all files without re-scraping the page
 
-# Required for Scheduled Cleanup (Vercel Cron or other)
-CLEANUP_API_TOKEN="generate_a_secure_random_string" # Protects the /api/cleanup/sessions endpoint
+4. **Exit**: Closes the program
 
-# Optional AI Provider API Keys (users  set these in their profile)
-OPENROUTER_API_KEY=""
-GROQ_API_KEY=""
-# ANTHROPIC_API_KEY=""
-# OPENAI_API_KEY=""
-# ... any other models supported via OpenRouter or directly
+### File Organization
 
-KV_URL=""
-KV_REST_API_URL=""
-KV_REST_API_TOKEN=""
-KV_REST_API_READ_ONLY_TOKEN=""
+- **Downloads**: All files are saved to `nse_derivatives_downloads/` folder
+- **Links**: All extracted links are saved to `nse_derivatives_links.json`
+- **Logs**: Detailed logs are displayed in the console
+
+### Advanced Usage
+
+You can also import and use the `NSEDerivativesScraper` class directly:
+
+```python
+from nse_derivatives_scraper import NSEDerivativesScraper
+
+# Create scraper instance
+scraper = NSEDerivativesScraper()
+
+# Extract links
+links = scraper.run_scraper()
+
+# Download files with custom delay
+successful, failed = scraper.download_all_files(links, delay=2)
 ```
 
-**Important:**
-- For `ENCRYPTION_SECRET`, generate a secure key using a command like `openssl rand -hex 32`.
-- For `RESEND_API_KEY`, you need an account with [Resend](https://resend.com) and a verified domain for sending emails.
-- `NEXT_PUBLIC_APP_URL` should be your application's base URL. It's used for constructing verification links in emails.
-- `CLEANUP_API_TOKEN` is a secret token you define to secure the session cleanup cron job endpoint.
+## Configuration
 
-## 🏗️ Architecture
+### Headers and User Agent
 
-Zero Chat is built with modern, scalable technologies:
+The script uses realistic browser headers to avoid blocking:
+- User-Agent: Chrome browser
+- Standard HTTP headers for compatibility
 
-- **Frontend**: Next.js 15 (App Router), TypeScript, Tailwind CSS, shadcn/ui.
-- **Backend**: Next.js API Routes, Server Actions.
-- **Database/Cache**: Redis (Upstash recommended) for session management, chat history, real-time sync.
-- **AI Integration**: Vercel AI SDK, OpenRouter for broad model access.
-- **Code Execution**: E2B for secure, sandboxed execution of Python, JavaScript, and HTML.
-- **File Storage**: Vercel Blob for profile pictures and potential future file attachments.
-- **Real-time Communication**: Redis Pub/Sub and Server-Sent Events (SSE).
-- **Authentication**: Custom credential-based authentication with email verification (Resend) and 2FA.
-- **Scheduled Jobs**: Vercel Cron for E2B session cleanup.
+### Download Settings
 
-## 🔧 Self-Hosting Options
+- **Default delay**: 1 second between downloads
+- **Timeout**: 60 seconds for file downloads
+- **Chunk size**: 8192 bytes for streaming downloads
 
-### Vercel + Upstash (Recommended)
-- **Frontend & Backend**: Deploy to Vercel.
-- **Redis**: Use Upstash Redis (free tier available).
-- **Blob Storage**: Vercel Blob (included with Vercel).
-- **Email**: Resend (free tier available).
-- **Code Execution**: E2B (free tier available).
-- **Cron Jobs**: Vercel Cron (included with Vercel).
-This setup offers a highly scalable, serverless architecture with minimal configuration.
+### File Types Supported
 
-### Traditional VPS
-- **Application**: Run the Next.js app using Node.js (e.g., via Docker).
-- **Redis**: Self-host a Redis instance or use a managed cloud Redis.
-- **Blob Storage**: Use any S3-compatible storage service (e.g., MinIO, AWS S3). You'll need to adapt file upload logic.
-- **Email**: Integrate with any email provider via Resend or adapt to another (e.g., SMTP).
-- **Code Execution**: E2B cloud is still recommended for security. Self-hosting a secure code execution sandbox is complex.
-- **Cron Jobs**: Use system cron or a similar scheduler to call the cleanup API endpoint.
+- PDF documents (`.pdf`)
+- Excel spreadsheets (`.xls`, `.xlsx`)
+- CSV data files (`.csv`)
+- Archive files (`.zip`)
+- Word documents (`.doc`, `.docx`)
 
-## 🤝 Contributing
+## Output Files
 
-We welcome contributions! Zero Chat is built by developers, for developers.
-
-### Development Setup
-```bash
-# Ensure you have Node.js (v18+ recommended) and npm/yarn/pnpm
-git clone https://github.com/x1xhlol/zerochat.git
-cd zerochat
-npm install # or yarn install / pnpm install
-
-# Set up your .env.local file as described above
-# (For local dev, you might skip some optional keys or use mock values for non-critical services)
-
-npm run dev
+### Links JSON File
+```json
+{
+  "extraction_date": "2024-01-15T10:30:00",
+  "total_links": 25,
+  "links": [
+    {
+      "url": "https://www.nseindia.com/content/reports/derivative.pdf",
+      "text": "Derivative Market Report",
+      "title": "Monthly Derivative Report",
+      "type": "PDF Document",
+      "section": "derivatives"
+    }
+  ]
+}
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Contributing Guidelines
-1. **Fork the repository.**
-2. **Create a feature branch** (`git checkout -b feature/your-amazing-feature`).
-3. **Make your changes.** Ensure code is well-formatted (run `npm run lint` and `npm run format`).
-4. **Test your changes thoroughly.** Add unit or integration tests where appropriate.
-5. **Submit a pull request** to the `main` branch with a clear description of your changes.
+### Downloaded Files
+Files are saved with descriptive names:
+- `001_Monthly_Derivative_Report.pdf`
+- `002_Options_Statistics.xlsx`
+- `003_Futures_Data.csv`
 
-### Roadmap
-- [ ] Voice messages and transcription
-- [ ] Team workspaces and advanced collaboration features
-- [ ] Local AI model support (e.g., Ollama integration)
-- [ ] Internationalization (i18n) / Multi-language support
-- [ ] Enhanced file management within code execution sandbox
+## Error Handling
 
-## 🛡️ Privacy & Security
+The script handles various error conditions:
+- Network timeouts
+- Invalid URLs
+- File access errors
+- Missing dependencies
+- Rate limiting
 
-- **Data Ownership**: Your conversations and data stay on your infrastructure (Redis, Vercel Blob).
-- **API Key Security**: User-provided AI API keys are encrypted at rest using `ENCRYPTION_SECRET`.
-- **Secure Sessions**: Robust session management with HTTP-only cookies and Redis.
-- **No Default Telemetry**: Zero Chat does not send telemetry or analytics to external services by default.
-- **GDPR & Data Rights**: Built-in features for data export and account deletion.
-- **Content Security Policy (CSP)**: Configured for enhanced security (review `next.config.mjs`).
-- **Rate Limiting**: Implemented on sensitive API endpoints.
+## Troubleshooting
 
-## 📄 License
+### Common Issues
 
-MIT License - see [LICENSE.md](LICENSE.md) for details.
+1. **No links found**: 
+   - Check if the NSE website structure has changed
+   - Verify internet connection
+   - Check if the target URL is accessible
 
-## 🙏 Acknowledgments
+2. **Download failures**:
+   - Some files may require authentication
+   - Network issues can cause timeouts
+   - Rate limiting may block requests
 
-- **Theo Browne (t3dotgg)** for inspiring the creation of an open-source alternative to t3.chat.
-- All contributors and the open-source community.
+3. **Permission errors**:
+   - Ensure write permissions for download directory
+   - Check available disk space
 
----
+### Solutions
 
-**Zero Chat** - Own your AI conversations. Built by developers, for developers.
+- **Increase delays**: Use higher delay values between downloads
+- **Check logs**: Review console output for detailed error messages
+- **Retry downloads**: Use option 3 to retry failed downloads
+- **Update dependencies**: Ensure all packages are up to date
 
-[⭐ Star on GitHub](https://github.com/x1xhlol/zerochat) | [🚀 Deploy Now](https://vercel.com/new/clone?repository-url=https://github.com/x1xhlol/zerochat)
+## Legal Considerations
+
+- Respect robots.txt and website terms of service
+- Use appropriate delays between requests
+- Don't overwhelm the server with requests
+- Only download publicly available content
+
+## License
+
+This script is for educational and personal use only. Please ensure compliance with NSE India's terms of service and applicable laws.
