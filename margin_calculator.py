@@ -136,8 +136,9 @@ class MarginCalculator:
     @staticmethod
     def _print_result(title: str, result: Dict):
         data = result.get("data", {})
-        legs: List[Dict] = data.get("legs", [])
+        orders: List[Dict] = data.get("orders", [])
         final: Dict = data.get("final", {})
+        margin_benefit: float = data.get("margin_benefit", 0.0)
 
         print(f"\n{'='*68}")
         print(f"  {title}")
@@ -145,7 +146,7 @@ class MarginCalculator:
         print(f"  {'Instrument':<36} {'SPAN':>10} {'Exposure':>10} {'Premium':>10}")
         print(f"  {'-'*36} {'-'*10} {'-'*10} {'-'*10}")
 
-        for leg in legs:
+        for leg in orders:
             sym = leg.get("tradingsymbol", "")[:36]
             span = leg.get("span", 0)
             exp = leg.get("exposure", 0)
@@ -156,14 +157,13 @@ class MarginCalculator:
         exp_total = final.get("exposure", 0)
         margin_total = final.get("total", 0)
         print(f"  {'─'*68}")
-        print(f"  {'TOTAL':<36} {span_total:>10,.0f} {exp_total:>10,.0f}")
+        print(f"  {'BASKET TOTAL':<36} {span_total:>10,.0f} {exp_total:>10,.0f}")
         print(f"\n  Total Margin Required : ₹ {margin_total:>12,.2f}")
 
-        benefit = final.get("total_with_benefit", margin_total)
-        savings = margin_total - benefit
-        if savings > 1:
-            print(f"  Margin with Benefit   : ₹ {benefit:>12,.2f}")
-            print(f"  Margin Savings        : ₹ {savings:>12,.2f}")
+        if margin_benefit > 1:
+            standalone = margin_total + margin_benefit
+            print(f"  Sum of Standalone Legs: ₹ {standalone:>12,.2f}")
+            print(f"  Margin Saved (Hedging): ₹ {margin_benefit:>12,.2f}")
 
         print()
 
@@ -173,43 +173,97 @@ class MarginCalculator:
 # ---------------------------------------------------------------------------
 
 def run_strategy_demos(calc: MarginCalculator, lot_size: int = 75, symbol_prefix: str = "NIFTY"):
-    """Run 8 illustrative strategies. Adjust *lot_size* and *symbol_prefix*
-    to match the symbols present in your loaded SPAN file."""
+    """Run 8 illustrative strategies.
+
+    Symbol names are auto-detected from the loaded SPAN file (nearest monthly
+    expiry + ATM / OTM strikes bracketing the current underlying price).
+    Pass *lot_size* and *symbol_prefix* to override defaults.
+    """
+    from marginism.parser import parse_spn
+    from marginism.symbols import build_symbol_index
+
+    assert calc.spn_path is not None, "No SPAN file loaded"
+    sf = parse_spn(str(calc.spn_path))
+    idx = build_symbol_index(sf)
+
+    # --- resolve symbols automatically from the loaded file ----
+    prefix = symbol_prefix.upper()
+    cmty = sf.commodities.get(prefix)
+    if cmty is None:
+        print(f"Symbol '{prefix}' not found in SPAN file.")
+        return
+
+    spot = cmty.underlying_price or (cmty.futures[0].price if cmty.futures else 0)
+
+    # nearest monthly futures (first sorted expiry)
+    fut_expiries = sorted({f.expiry for f in cmty.futures})
+    if len(fut_expiries) < 2:
+        print("Need at least 2 future expiries in the SPAN file.")
+        return
+    near_exp, far_exp = fut_expiries[0], fut_expiries[1]
+
+    # pick the compact monthly symbol (e.g. NIFTY26JUNFUT)
+    from marginism.symbols import _fut_symbol, _opt_symbol, _monthly_expiries
+    FUT = _fut_symbol(prefix, near_exp)
+    FUT_FAR = _fut_symbol(prefix, far_exp)
+    if FUT not in idx or FUT_FAR not in idx:
+        # fall back to full-date style
+        from marginism.symbols import _oa_fut_symbol
+        FUT = _oa_fut_symbol(prefix, near_exp)
+        FUT_FAR = _oa_fut_symbol(prefix, far_exp)
+
+    # find ATM and OTM strikes from near-expiry options
+    opt_expiries = sorted({o.expiry for o in cmty.options})
+    monthly_set = _monthly_expiries(opt_expiries)
+    near_opt_exp = next((e for e in opt_expiries if e >= near_exp), near_exp)
+
+    strikes_near = sorted({o.strike for o in cmty.options if o.expiry == near_opt_exp})
+    if not strikes_near:
+        print("No options found for near expiry.")
+        return
+
+    # ATM = strike closest to spot
+    atm = min(strikes_near, key=lambda k: abs(k - spot))
+    atm_idx = strikes_near.index(atm)
+    # OTM call = 2 steps above ATM; OTM put = 2 steps below ATM
+    otm_call_strike = strikes_near[min(atm_idx + 2, len(strikes_near) - 1)]
+    otm_put_strike  = strikes_near[max(atm_idx - 2, 0)]
+    # Wing strikes (for iron condor)
+    wing_call_strike = strikes_near[min(atm_idx + 4, len(strikes_near) - 1)]
+    wing_put_strike  = strikes_near[max(atm_idx - 4, 0)]
+
+    is_monthly = near_opt_exp in monthly_set
+    CE_ATM  = _opt_symbol(prefix, near_opt_exp, atm,             "C", is_monthly)
+    PE_ATM  = _opt_symbol(prefix, near_opt_exp, atm,             "P", is_monthly)
+    CE_OTM  = _opt_symbol(prefix, near_opt_exp, otm_call_strike, "C", is_monthly)
+    PE_OTM  = _opt_symbol(prefix, near_opt_exp, otm_put_strike,  "P", is_monthly)
+    CE_WING = _opt_symbol(prefix, near_opt_exp, wing_call_strike,"C", is_monthly)
+    PE_WING = _opt_symbol(prefix, near_opt_exp, wing_put_strike, "P", is_monthly)
 
     print("\n" + "=" * 68)
-    print("  SPAN Margin Demos — edit symbol names to match your SPAN file")
+    print(f"  SPAN Margin Demos  |  {prefix}  spot={spot:,.2f}  lot={lot_size}")
+    print(f"  Near expiry: {near_opt_exp}  ATM strike: {atm:,.0f}")
     print("=" * 68)
 
-    # These trading symbols must exist in your loaded .spn file.
-    # Edit to match the expiry / strikes present in your downloaded SPAN file.
-    FUT   = f"{symbol_prefix}JUNFUT"
-    CE_ATM = f"{symbol_prefix}JUN23700CE"
-    PE_ATM = f"{symbol_prefix}JUN23700PE"
-    CE_OTM = f"{symbol_prefix}JUN23800CE"
-    PE_OTM = f"{symbol_prefix}JUN23600PE"
-    FUT_FAR = f"{symbol_prefix}JULFUT"
-
-    B = calc.buy
-    S = calc.sell
-
+    B, S = calc.buy, calc.sell
     strategies = [
-        ("1. Long Futures",
+        (f"1. Long Futures  ({FUT}, 1 lot)",
          [B(FUT, lot_size)]),
-        ("2. Naked Short Call",
+        (f"2. Naked Short Call  ({CE_ATM})",
          [S(CE_ATM, lot_size)]),
-        ("3. Short Straddle  (sell ATM call + put)",
+        (f"3. Short Straddle  (sell {atm:.0f}CE + {atm:.0f}PE)",
          [S(CE_ATM, lot_size), S(PE_ATM, lot_size)]),
-        ("4. Short Strangle  (sell OTM call + put)",
+        (f"4. Short Strangle  (sell {otm_call_strike:.0f}CE + {otm_put_strike:.0f}PE)",
          [S(CE_OTM, lot_size), S(PE_OTM, lot_size)]),
-        ("5. Covered Call    (long futures + short call)",
-         [B(FUT, lot_size), S(CE_ATM, lot_size)]),
-        ("6. Protective Put  (long futures + long put)",
-         [B(FUT, lot_size), B(PE_ATM, lot_size)]),
-        ("7. Calendar Spread (near futures vs far futures)",
+        (f"5. Covered Call  ({FUT} + short {otm_call_strike:.0f}CE)",
+         [B(FUT, lot_size), S(CE_OTM, lot_size)]),
+        (f"6. Protective Put  ({FUT} + long {otm_put_strike:.0f}PE)",
+         [B(FUT, lot_size), B(PE_OTM, lot_size)]),
+        (f"7. Calendar Spread  (long {FUT} + short {FUT_FAR})",
          [B(FUT, lot_size), S(FUT_FAR, lot_size)]),
-        ("8. Iron Condor     (4-leg, sell inner + buy outer)",
-         [S(CE_ATM, lot_size), B(CE_OTM, lot_size),
-          S(PE_ATM, lot_size), B(PE_OTM, lot_size)]),
+        (f"8. Iron Condor  (sell {otm_call_strike:.0f}/{otm_put_strike:.0f}, buy {wing_call_strike:.0f}/{wing_put_strike:.0f})",
+         [S(CE_OTM, lot_size), B(CE_WING, lot_size),
+          S(PE_OTM, lot_size), B(PE_WING, lot_size)]),
     ]
 
     for title, orders in strategies:
