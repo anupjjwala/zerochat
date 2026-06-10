@@ -1,4 +1,14 @@
 {
+  "span_settings": {
+    "download_dir": "span_files",
+    "lookback_days": 5,
+    "url_patterns": [
+      "https://archives.nseindia.com/archives/nsccl/mwpl/nsccl.{date}.s.zip",
+      "https://www.nseclearing.in/NSEClearing/downloadFile?filePath=/NSCCL/SPAN/nsccl.{date}.s.zip"
+    ],
+    "manual_download_page": "https://www.nseclearing.in/risk-management/equity-derivatives/nsccl-span",
+    "file_format": "nsccl.YYYYMMDD.s.spn"
+  },
   "scraper_settings": {
     "base_url": "https://www.nseindia.com",
     "target_url": "https://www.nseindia.com/all-reports-derivatives",

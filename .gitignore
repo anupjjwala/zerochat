@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Downloaded data (large files, regenerated on demand)
+span_files/
+nse_derivatives_downloads/
+nse_derivatives_links.json
+enhanced_nse_derivatives_links.json
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
